@@ -13,7 +13,7 @@ import sympy as sym
 # from sympy import *
 import numpy as np
 #import plasma_functions as pf
-import src.ssws_ti.DRsolver as DRsolver
+import DRsolver
 import importlib
 #importlib.reload(pf)
 importlib.reload(DRsolver)
