@@ -6,15 +6,21 @@ Coronal rain forms when plasma in the Sun’s magnetic loops cools and condenses
 
 ## Start here
 
-This repository is a collection of cooling-function analysis, figure notebooks, and simulation post-processing tools. It is **not yet a standalone Athena++ run package**. The uploaded snapshot does not include the Athena++ loop problem generator or input deck, the baseline simulation output, or the HDF5 meshes referenced by the notebooks.
+This repository is a collection of cooling-function analysis, figure notebooks, and simulation post-processing tools. ## What's in this repository?
 
-| If you want to… | Start with |
+Start with the first milestone above if you're new to the project. Use this map to find the notebooks, code, and examples behind it.
+
+| Where | What's there |
 | --- | --- |
-| Find the cooling and heating prescriptions | [`required_plotting_scripts/coolfunc_master.py`](required_plotting_scripts/coolfunc_master.py): SPEX, KL19, and the KI02 comparison case. |
-| Trace the published stability diagnostics | [`current_scripts/stability_paper_figs.ipynb`](current_scripts/stability_paper_figs.ipynb): maps notebook sections to figures; many sections read externally generated HDF5 data. |
-| Trace how stability mesh data are generated | [`make_mesh_file.py`](make_mesh_file.py) for the temperature–density grid; [`make_klimchuk_meshfiles.ipynb`](make_klimchuk_meshfiles.ipynb) for the loop-derived meshes. Both require path or input changes before reuse. |
-| Inspect previous loop analyses | [`current_scripts/TNE_movie.ipynb`](current_scripts/TNE_movie.ipynb) for loop profiles and stability masks; [`Athena_animation.ipynb`](Athena_animation.ipynb) for Athena++ output analysis and animation. These notebooks are starting points, not verified run instructions. |
-| Read Athena++ output | [`required_plotting_scripts/athena_read.py`](required_plotting_scripts/athena_read.py), the bundled reader. It reads outputs; it does not run the solver. |
+| [`notebooks/`](notebooks/) and [`current_scripts/`](current_scripts/) | Analysis and plotting notebooks, including exploratory workbenches. The [stability paper notebook](current_scripts/stability_paper_figs.ipynb) is a reference for the published figures, not a setup guide. |
+| [`scripts/`](scripts/), [`src/ssws_ti/`](src/ssws_ti/), and [`required_plotting_scripts/`](required_plotting_scripts/) | Python scripts and helpers. Existing notebooks may still use the helpers in `required_plotting_scripts/`. |
+| [`runs4athena/`](runs4athena/) and [`coronal_loop_sandbox/`](coronal_loop_sandbox/) | Athena++ run materials and coronal-loop experiments. These are useful references, but aren't a verified quickstart. |
+| [`Python_iteration/`](Python_iteration/) | Python iteration experiments, separate from the Athena++ run workflow. |
+| [`Figures/`](Figures/) and [`Movies/`](Movies/) | Saved visuals for reference. These aren't substitutes for the simulation data used to make them. |
+
+### What is a workbench?
+
+A **workbench** is a Jupyter notebook where we try out ways to plot or analyze data. It might compare several approaches, contain scratch cells, or point to local files. Use it to see how an analysis was developed or to try a new idea. If you want to reproduce a result, start with the documented workflow rather than running a workbench top to bottom.
 
 ### First milestone: reproduce one diagnostic and one loop case
 
@@ -22,7 +28,7 @@ This repository is a collection of cooling-function analysis, figure notebooks, 
 2. **Loop analysis.** Use a small, known rain-producing baseline output to plot temperature and density against along-loop position and time. Verify units and compare the plot against a reference before changing any inputs.
 3. **Loop rerun.** Once the baseline plot works, use the matching Athena++ revision, loop problem generator or patch, input deck, and run command to reproduce the case. Keep the original conduction, heating, and boundary settings unchanged for this check.
 
-**Setup status.** The analysis code imports NumPy, SciPy, Matplotlib, SymPy, Astropy, PlasmaPy, and h5py; some notebooks also use CMasher. Dependency versions and a clean-checkout procedure have not been verified for this snapshot. Several notebooks assume machine-specific paths or external modules. Start with the helpers in `required_plotting_scripts/`, not its similarly named copy; the two cooling modules have different return signatures. Do not use the mesh notebook’s `plasma_params()` call as a quickstart until its unpacking is reconciled with the canonical helper.
+**Setup status.** The analysis code imports NumPy, SciPy, Matplotlib, SymPy, Astropy, PlasmaPy, and h5py; some notebooks also use CMasher. Dependency versions and a clean-checkout procedure have not been verified for this repo. Several notebooks assume machine-specific paths or external modules. Start with the helpers in `required_plotting_scripts/`, not its similarly named copy; the two cooling modules have different return signatures. Do not use the mesh notebook’s `plasma_params()` call as a quickstart until its unpacking is reconciled with the canonical helper.
 
 Before onboarding, supply the baseline deck, code revision or patch, exact build and run commands, a small shareable output, and expected plots. Document which steps run locally and which require the cluster. Keep full simulation outputs outside Git.
 
