@@ -19,78 +19,74 @@ import numpy as np
 import h5py
 import os
 import glob, re
-from numba import jit, prange
+from numba import njit, prange
 
-@jit(nopython=True, parallel=False)
-def L_net_numba(T, n, func_type, Qbkg, Q_footpoint, L, s, sch, lambda_tot):
-    """Numba-optimized version of L_net function"""
-    result = np.zeros_like(T)
-    
-    if func_type == 'KL19':
-        for i in range(len(T)):
-            if T[i] >= 1e5:
-                Lambda = 10**(-18.75) * T[i]**(-0.5) / 4.0
-            elif T[i] >= 3e4:
-                Lambda = 10**(-36.25) * T[i]**3 / 4.0
-            elif T[i] >= 2.9e4:
-                Lambda = 10**(-25.518) * (T[i] - 2.95e4) / 4.0
-            else:
-                Lambda = 0.0
-                
-            Gamma = (Q_footpoint * np.exp((sch - s[i]) / lambda_tot) + 
-                    Q_footpoint * np.exp((s[i] - 2 * L - sch) / lambda_tot) + 
-                    Qbkg) / (n[i]**2)
-                    
-            result[i] = Lambda - Gamma
-    
-    elif func_type == 'KI02':
-        for i in range(len(T)):
-            Lambda = 2e-26 * (
-                1e7 * np.exp(-1.184e5 / (T[i] + 1000.0)) +
-                1.4e-2 * np.sqrt(T[i]) * np.exp(-92.0 / T[i])
-            )
-            Gamma = 2e-26 / n[i]
-            result[i] = Lambda - Gamma
-    
-    elif func_type == 'SPEX':
-        for i in range(len(T)):
-            if 10 < T[i] < 10**1.422:
-                Lambda = 10**(-35.314) * T[i]**5.452
-            elif 10**1.422 < T[i] < 10**2.806:
-                Lambda = 10**(-29.195) * T[i]**1.150
-            elif 10**2.806 < T[i] < 10**3.980:
-                Lambda = 10**(-26.912) * T[i]**0.337
-            elif 10**3.980 < T[i] < 10**4.177:
-                Lambda = 10**(-108.273) * T[i]**20.777
-            elif 10**4.177 < T[i] < 10**4.443:
-                Lambda = 10**(-18.971) * T[i]**(-0.602)
-            elif 10**4.443 < T[i] < 10**4.832:
-                Lambda = 10**(-32.19) * T[i]**2.374
-            elif 10**4.832 < T[i] < 10**5.397:
-                Lambda = 10**(-21.217) * T[i]**0.102
-            elif 10**5.397 < T[i] < 10**5.570:
-                Lambda = 10**(-0.247) * T[i]**(-3.784)
-            elif 10**5.570 < T[i] < 10**5.890:
-                Lambda = 10**(-15.415) * T[i]**(-1.061)
-            elif 10**5.890 < T[i] < 10**6.323:
-                Lambda = 10**(-19.275) * T[i]**(-0.406)
-            elif 10**6.323 < T[i] < 10**6.505:
-                Lambda = 10**(-9.387) * T[i]**(-1.992)
-            elif 10**6.505 < T[i] < 10**6.941:
-                Lambda = 10**(-22.476) * T[i]**0.020
-            elif 10**6.941 < T[i] < 10**7.385:
-                Lambda = 10**(-17.437) * T[i]**(-0.706)
-            elif 10**7.385 < T[i] < 10**8.160:
-                Lambda = 10**(-25.026) * T[i]**0.321
-            else:
-                Lambda = 0.0
-                
-            Gamma = (n[i] / 1e9)**(-2) * (10**-19.275 * (1e6)**-0.406)
-            result[i] = Lambda - Gamma
-    
-    return result
+@njit(cache=True, fastmath=True)
+def L_net_numba_scalar(T, n, func_type, Qbkg, Q_footpoint, L, s, sch, lambda_tot):
+    if func_type == 0:#'KL19':
+        if T >= 1e5:
+            Lambda = 10.0**(-18.75) * T**(-0.5) / 4.0
+        elif T >= 3e4:
+            Lambda = 10.0**(-36.25) * T**3 / 4.0
+        elif T >= 2.9e4:
+            Lambda = 10.0**(-25.518) * (T - 2.95e4) / 4.0
+        else:
+            Lambda = 0.0
 
-@jit(nopython=True, parallel=False)
+        Gamma = (Q_footpoint * np.exp((sch - s) / lambda_tot) +
+                 Q_footpoint * np.exp((s - 2.0 * L - sch) / lambda_tot) +
+                 Qbkg) / (n*n)
+        return Lambda - Gamma
+
+    elif func_type == 1:#'KI02':
+        Lambda = 2e-26 * (
+            1e7 * np.exp(-1.184e5 / (T + 1000.0)) +
+            1.4e-2 * np.sqrt(T) * np.exp(-92.0 / T)
+        )
+        Gamma = 2e-26 / n
+        return Lambda - Gamma
+    
+    elif func_type == 2:#'SPEX':
+        if 10 <T < 10**1.422:
+            Lambda = 10**(-35.314) *T**5.452
+        elif 10**1.422 <T < 10**2.806:
+            Lambda = 10**(-29.195) *T**1.150
+        elif 10**2.806 <T < 10**3.980:
+            Lambda = 10**(-26.912) *T**0.337
+        elif 10**3.980 <T < 10**4.177:
+            Lambda = 10**(-108.273) *T**20.777
+        elif 10**4.177 <T < 10**4.443:
+            Lambda = 10**(-18.971) *T**(-0.602)
+        elif 10**4.443 <T < 10**4.832:
+            Lambda = 10**(-32.19) *T**2.374
+        elif 10**4.832 <T < 10**5.397:
+            Lambda = 10**(-21.217) *T**0.102
+        elif 10**5.397 <T < 10**5.570:
+            Lambda = 10**(-0.247) *T**(-3.784)
+        elif 10**5.570 <T < 10**5.890:
+            Lambda = 10**(-15.415) *T**(-1.061)
+        elif 10**5.890 <T < 10**6.323:
+            Lambda = 10**(-19.275) *T**(-0.406)
+        elif 10**6.323 <T < 10**6.505:
+            Lambda = 10**(-9.387) *T**(-1.992)
+        elif 10**6.505 <T < 10**6.941:
+            Lambda = 10**(-22.476) *T**0.020
+        elif 10**6.941 <T < 10**7.385:
+            Lambda = 10**(-17.437) *T**(-0.706)
+        elif 10**7.385 <T < 10**8.160:
+            Lambda = 10**(-25.026) *T**0.321
+        else:
+            Lambda = 0.0
+            
+        Gamma = (n / 1e9)**(-2) * (10**-19.275 * (1e6)**-0.406)
+    return Lambda - Gamma
+    
+
+@njit(parallel=True, cache=True, fastmath=True)
+def compute_Lnet_array(T, n, func_type, Qbkg, Q_footpoint, L, s, sch, lambda_tot, out):
+    for i in prange(T.size):
+        out[i] = L_net_numba_scalar(T[i], n[i], func_type, Qbkg, Q_footpoint, L, s[i], sch, lambda_tot)
+
 def cooling_step(T_cgs, n_cgs, s_cgs, L_half, dt_sub_initial, cv, mbar):
     # Initialize arrays
     Tim1 = T_cgs.copy()
@@ -104,16 +100,16 @@ def cooling_step(T_cgs, n_cgs, s_cgs, L_half, dt_sub_initial, cv, mbar):
     # Early exit check - compute once outside the loop
     dTemp = np.ones_like(T_cgs) * 1e20
     
-    for iter in range(30):
-        if not np.any(dTemp >= 1):
+    for iter in range(10):
+        if np.max(np.abs(dTemp) / np.maximum(Tim1, 1e-30)) < 0.01:
             break
             
         # Compute average temperature
         Tavg = 0.5 * (Tim1 + T_cgs)
         
         # Get Lnet values
-        Lnet = L_net_numba(Tavg, n_cgs, 'KL19',Qbkg=2.4e-4, Q_footpoint=2.66e-3,
-                            L=L_half, s=s_cgs, sch=4.5e9, lambda_tot=8e8)
+        Lnet = np.empty_like(T_cgs)
+        compute_Lnet_array(Tavg, n_cgs, 0, 2.4e-4, 2.66e-3, L_half, s_cgs, 4.5e9, 8e8, Lnet)
         final_Lnet = Lnet  # No need to copy, just assign
         
         # Compute script L and temperature change
@@ -121,23 +117,27 @@ def cooling_step(T_cgs, n_cgs, s_cgs, L_half, dt_sub_initial, cv, mbar):
         Ti = -dt_sub * scriptL/cv + T_cgs
         
         # Check convergence
-        dTemp = np.abs(Ti - Tim1)
-        BIGdT = np.abs(Ti - T_cgs)
+        dTemp = (Ti - Tim1)
+        # BIGdT = np.abs(Ti - T_cgs)
         
-        # Adaptive time stepping if needed
-        if np.any(BIGdT > 0.01 * T_cgs):
-            dt_sub_local = dt_sub
-            for j in range(10):
-                if not np.any(BIGdT > 0.01 * T_cgs):
-                    break
-                dt_sub_local *= 0.5
-                Ti = -dt_sub_local * scriptL/cv + T_cgs
-                BIGdT = np.abs(Ti - T_cgs)
+        # # Adaptive time stepping if needed
+        # if np.any(BIGdT > 0.01 * T_cgs):
+        #     dt_sub_local = dt_sub
+        #     for j in range(10):
+        #         if not np.any(BIGdT > 0.01 * T_cgs):
+        #             break
+        #         dt_sub_local *= 0.5
+        #         Ti = -dt_sub_local * scriptL/cv + T_cgs
+        #         BIGdT = np.abs(Ti - T_cgs)
         
         # Update for next iteration
         Tim1 = Ti
+
     
-    return Ti, final_Lnet
+    return Ti, final_Lnet, dTemp
+
+
+
 
 def apply_all_bc(rho, u, p, T, e, bc="fixed", left_fixed=None, right_fixed=None):
     """
@@ -358,6 +358,7 @@ tEnd        = 1
 Ncycles     = -1
 boxsize     = 1.0  # code units
 output_interval = 1e3
+save_interval   = 1e5
 
 # Units/scales
 k_B  = 1.380649e-16
@@ -405,7 +406,8 @@ if START_MODE == "ic":
     cycle = 0
     t     = 0.0
     dt_hydro = 1e-6
-    next_output_time = 10
+    next_output_time = 0
+    next_save_time   = 0
 
 else:  # START_MODE == "restart"
     # pick file
@@ -468,7 +470,7 @@ while t < tEnd:
 
     # Cooling step (subcycle)
     dt_sub = dt_hydro * 0.1
-    Ti, Lnet_values = cooling_step(T_cgs, n_cgs, s_cgs, L_half, dt_sub, cv, mbar)
+    Ti, Lnet_values, dTemp = cooling_step(T_cgs, n_cgs, s_cgs, L_half, dt_sub, cv, mbar)
 
     # Update state from cooling
     T = Ti / T0                                # new T
@@ -494,9 +496,11 @@ while t < tEnd:
     # Output (note:currently save CGS for T and n)
     if cycle >= next_output_time:
         mid_idx = N//2 + 1
-        print("% time = {:.5e}/{}, T midpoint = {:.10e}".format(t, tEnd, T[mid_idx]*T0))
-        save_full_fields_h5(file_path, cycle, t, T*T0, rho*rho0/mbar, dt_hydro, Lnet, x_centers, u)
+        print("dx = {:.5e}, T = {:.5f}, dT = {:.20e}".format(np.min(dxs), np.max(T)*T0, np.max(dTemp)))
         next_output_time += output_interval
+    if cycle >= next_save_time:
+        save_full_fields_h5(file_path, cycle, t, T*T0, rho*rho0/mbar, dt_hydro, Lnet, x_centers, u)
+        next_save_time += save_interval
 
     if cycle >= Ncycles and Ncycles > 0:
         break

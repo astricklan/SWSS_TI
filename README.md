@@ -1,6 +1,6 @@
 # SWSS_TI: What sets the length of coronal-rain clumps?
 
-Coronal rain forms when plasma in the Sun’s magnetic loops cools and condenses into dense clumps. This project tests whether the **along-loop extent of the region undergoing runaway cooling** predicts the **along-loop length of the resulting condensation** in one-dimensional Athena++ simulations.
+Coronal rain forms when plasma in the Sun’s magnetic loops cools and condenses into dense clumps. This project tests whether the **along-loop extent of the region undergoing runaway cooling** predicts the **along-loop length of the resulting condensation** in one-dimensional [Athena++](https://github.com/PrincetonUniversity/athena) simulations.
 
 [Waters & Stricklan (2025)](https://doi.org/10.1007/s11207-024-02417-5) analyzed a spatially uniform, isochoric catastrophic cooling solution that does not select a finite wavelength in the local theory. [Stricklan, Waters & Klimchuk (2025)](https://doi.org/10.3847/1538-4357/adf960) found that field-aligned conduction stabilized finite-wavelength thermal instability in the rain-producing loop cases they analyzed, even though those cases were susceptible to catastrophic cooling. The new question is whether the extent of the cooling region, rather than a locally selected wavelength, provides a useful predictor of clump length. Susceptibility alone does not establish the mechanism or predict a length.
 
