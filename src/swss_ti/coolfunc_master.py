@@ -9,22 +9,12 @@ Los Alamos National Laboratory
 Copyright 2024 Los Alamos National Security, LLC.
 
 """
-import sympy as sym
-# from sympy import *
-import numpy as np
-#import plasma_functions as pf
-import DRsolver
-import importlib
-#importlib.reload(pf)
-importlib.reload(DRsolver)
 import astropy.units as u
-
+import numpy as np
+import sympy as sym
 from plasmapy.formulary import Coulomb_logarithm
 
-
-import warnings
-warnings.simplefilter("ignore", UserWarning)
-warnings.simplefilter("ignore", category=Warning)
+import DRsolver
 
 
 class COOL_FUNC:
