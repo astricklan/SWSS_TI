@@ -17,6 +17,8 @@ from plasmapy.formulary import Coulomb_logarithm
 import DRsolver
 
 
+
+
 class COOL_FUNC:
     '''
     COOL_FUNC class first calls a specific cooling function, then uses the Lambda(T) and Gamma(n) values to calculate parameters such as Lnet, instability growth rates, etc. 
