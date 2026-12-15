@@ -1,3 +1,18 @@
+"""
+Calculates plasma parameters for a given set of inputs.  All quantities are returned in cgs units.  Equations taken from the Naval Research Laboratory Plasma Formulary, 2013 edition, 
+and from Kunz et al. 2012, "Thermal Instability and the Feedback Regulation of Hot Halos in Clusters, Groups, and Galaxies", MNRAS, 427, 1339.
+
+Author: Amanda Stricklan
+Institution: Los Alamos National Laboratory
+Contact: astricklan@lanl.gov
+Los Alamos National Laboratory
+
+Copyright 2024 Los Alamos National Security, LLC.
+
+"""
+
+
+
 import numpy as np
 import astropy.units as u
 import astropy.constants as const
