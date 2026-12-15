@@ -16,11 +16,11 @@ Start with the first milestone above if you're new to the project. Use this map 
 | [`scripts/`](scripts/), [`src/ssws_ti/`](src/ssws_ti/), and [`required_plotting_scripts/`](required_plotting_scripts/) | Python scripts and helpers. Existing notebooks may still use the helpers in `required_plotting_scripts/`. |
 | [`runs4athena/`](runs4athena/) and [`coronal_loop_sandbox/`](coronal_loop_sandbox/) | Athena++ run materials and coronal-loop experiments. These are useful references, but aren't a verified quickstart. |
 | [`Python_iteration/`](Python_iteration/) | Python iteration experiments, separate from the Athena++ run workflow. |
-| [`Figures/`](Figures/) and [`Movies/`](Movies/) | Saved visuals for reference. These aren't substitutes for the simulation data used to make them. |
+| [`Figures/`](Figures/) and [`Movies/`](Movies/) | Saved visuals for reference. These are references for outputs of the analysis notebooks, some are out of date.|
 
 ### What is a workbench?
 
-A **workbench** is a Jupyter notebook where we try out ways to plot or analyze data. It might compare several approaches, contain scratch cells, or point to local files. Use it to see how an analysis was developed or to try a new idea. If you want to reproduce a result, start with the documented workflow rather than running a workbench top to bottom.
+A **workbench** is a Jupyter notebook where we try out ways to plot or analyze data. It might compare several approaches, contain scratch cells, or point to local files. Use it to see how an analysis was developed or to try a new idea. If you want to reproduce a result, start with the documented workflow rather than running a workbench top to bottom.  But feel free to play with these and make them your own.
 
 ### First milestone: reproduce one diagnostic and one loop case
 
