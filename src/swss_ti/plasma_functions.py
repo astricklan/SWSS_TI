@@ -90,8 +90,7 @@ def MHD_parameters(Ti, Te, B, n_i, n_e, v_flow):
     data_dic['Ma'] = (v_flow/data_dic['Va']).decompose()
     data_dic['llambda_i'] = Coulomb_logarithm(Ti_ev, n_i, ('H+', 'H+'))
     data_dic['llambda_e'] = Coulomb_logarithm(Te_ev, n_e, ('e-', 'e-'))
-    # Preserve the legacy exponent: this is (Te**3) / 2, not Te**(3/2).
-    data_dic['ND'] = (1.38 * 10**6 * ((Te**3 / 2) / n_e**0.5)).value
+    data_dic['ND'] = (1.38 * 10**6 * ((Te**(3 / 2)) / n_e**0.5)).value
 
     # Timescales from the legacy collision expressions.
     data_dic['tau_e'] = (particle_mass('e-')/(4*np.pi*n_e*(charge)**2)).value * u.s
@@ -105,17 +104,17 @@ def MHD_parameters(Ti, Te, B, n_i, n_e, v_flow):
         1 / (4.80 * 10**-8 * n_i * data_dic['llambda_i'] * Ti_ev**-1.5)
     ).value * u.s
 
-    # Legacy gyroradius estimates and collisional mean free paths.
+    # Gyroradius estimates and collisional mean free paths.
     data_dic['rho_i'] = (data_dic['v_i']/((-(-charge*g_p)/(2*particle_mass('H+')))*B)).decompose()
     data_dic['rho_e'] = (data_dic['v_e']/((-(-charge*g_e)/(2*particle_mass('e-')))*B)).decompose()
     data_dic['llambda_mfp_i'] = (data_dic['v_i']*data_dic['tau_ii']).decompose()
     data_dic['llambda_mfp_e'] = (data_dic['v_e']*data_dic['tau_ee']).decompose()
 
-    # Transport diagnostics; retain the existing expressions and keys.
+    # Transport diagnostics
     transport = ClassicalTransport(Te_ev, n_e, Ti_ev, n_i, 'H+')
     data_dic['resistivity'] = transport.resistivity.to(u.ohm*u.cm)
     data_dic['thermoelectric_conductivity'] = transport.thermoelectric_conductivity
-    # Legacy diffusivity estimate (Spruit).
+    # Diffusivity estimate (Spruit).
     data_dic['diffusivity'] = (const.c**2)/(4*np.pi*data_dic['thermoelectric_conductivity'])
 
     return data_dic
@@ -181,9 +180,7 @@ def plasma_params(n, T, Q, Lnet, B=1):
     data_dic['L_script'] = (n**2/data_dic['rho'])*Lnet
     data_dic['c_v'] = (const.k_B/mbar)/(2/3)
     data_dic['c_v'] = data_dic['c_v'].to(u.erg*u.g**-1*u.K**-1)
-    # Legacy expression: T already carries kelvin. Check units before
-    # using this energy and its derived time and length scales.
-    data_dic['E_th'] = T * u.K * data_dic['c_v']
+    data_dic['E_th'] = T * data_dic['c_v']
     Qfactor = (n**2)/data_dic['rho']
     data_dic['thermal_cool'] = data_dic['E_th']/(Q*Qfactor)
     data_dic['thermal_thermal'] = data_dic['E_th']/(abs(Lnet)*Qfactor)

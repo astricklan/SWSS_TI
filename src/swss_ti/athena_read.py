@@ -1,5 +1,12 @@
 """
-Read Athena++ output data files.
+Read Athena++ output files and return data in NumPy arrays.
+
+Author: Tim Waters
+Institution: Los Alamos National Laboratory
+Contact: waters@lanl.gov
+Los Alamos National Laboratory
+
+Copyright 2023 Los Alamos National Security, LLC.
 """
 
 # Python modules
